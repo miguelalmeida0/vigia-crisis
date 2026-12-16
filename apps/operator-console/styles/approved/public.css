@@ -1,0 +1,410 @@
+html[data-profile="public"] .vg-content {
+  display: block;
+  min-width: 0;
+  overflow: visible;
+  padding-top: 14px;
+}
+.vg-sidebar {
+  overflow-y: auto;
+}
+.vg-sidebar-bottom {
+  padding-top: 16px;
+}
+.p-body,
+.p-body * {
+  min-width: 0;
+}
+.p-body {
+  display: grid;
+  gap: 18px;
+  font: 14px/1.45 var(--vg-font);
+  color: var(--vg-ink);
+  font-variant-numeric: tabular-nums;
+}
+.p-body a,
+.p-status a {
+  color: var(--vg-blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+.p-body a:hover,
+.p-status a:hover {
+  text-decoration: underline;
+}
+.p-links,
+.p-head,
+.p-status,
+.p-pages,
+.p-row,
+.p-filters,
+.p-stats,
+.p-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.p-head,
+.p-row,
+.p-links {
+  justify-content: space-between;
+}
+.p-head,
+.p-links,
+.p-filters,
+.p-status {
+  flex-wrap: wrap;
+}
+.p-head {
+  margin-bottom: 10px;
+}
+.p-body h2 {
+  font-size: 17px;
+  margin: 0;
+  line-height: 1.35;
+  letter-spacing: -0.24px;
+}
+.p-body h3 {
+  margin: 12px 0 4px;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.p-body p,
+.p-body dl,
+.p-body label {
+  color: var(--vg-muted);
+  margin: 7px 0 12px;
+}
+.p-body small,
+.p-status,
+.p-body label {
+  font-size: 12px;
+  color: var(--vg-muted);
+}
+.p-status {
+  padding: 0 0 14px;
+  min-height: 32px;
+}
+.p-status strong {
+  color: var(--vg-amber);
+}
+.p-status a {
+  margin-left: auto;
+}
+.p-panel,
+.p-stats,
+.p-filters {
+  background: white;
+  border: 1px solid #dfe5ee;
+  border-radius: 9px;
+  padding: 17px;
+  overflow-wrap: anywhere;
+}
+.p-stats {
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+}
+.p-stats > * {
+  flex: 1;
+  padding: 15px 20px;
+  display: grid;
+  gap: 3px;
+  color: var(--vg-ink) !important;
+  font-weight: 400 !important;
+}
+.p-stats > * + * {
+  border-left: 1px solid var(--vg-line);
+}
+.p-stats strong {
+  font-size: 26px;
+  letter-spacing: -0.65px;
+}
+.p-stats a:hover,
+.p-bar:hover,
+.p-row[href]:hover {
+  background: var(--vg-blue-soft);
+  text-decoration: none !important;
+}
+.p-grid,
+.p-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.p-split {
+  grid-template-columns: 1.4fr 1fr;
+}
+.p-register {
+  grid-template-columns: 1.1fr 1fr;
+}
+.p-register .p-geo {
+  position: sticky;
+  top: 15px;
+}
+.p-scroll {
+  max-height: 420px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.p-row {
+  padding: 12px 3px;
+  border-top: 1px solid var(--vg-line);
+  color: var(--vg-ink) !important;
+  font-weight: 400 !important;
+}
+.p-stack {
+  display: grid;
+  gap: 4px;
+  line-height: 1.38;
+}
+.p-stack b {
+  font-size: 15px;
+}
+.p-stack > span:not(.p-badge) {
+  color: var(--vg-muted);
+  font-size: 13px;
+}
+.p-end {
+  justify-items: end;
+  flex: none;
+  max-width: 38%;
+  text-align: right;
+}
+.p-badge {
+  background: var(--vg-blue-soft);
+  color: #144e8d;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.p-badge.warn {
+  background: var(--vg-amber-soft);
+  color: var(--vg-amber);
+}
+.p-badge.muted {
+  background: #eef1f6;
+  color: var(--vg-muted);
+}
+.p-body dl > div {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--vg-line);
+}
+.p-body dd {
+  margin: 0;
+  color: var(--vg-ink);
+  font-weight: 600;
+}
+.p-filters {
+  padding: 12px 16px;
+  align-items: end;
+}
+.p-filters label,
+#facility label {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  flex: 1;
+  font-weight: 600;
+}
+.p-filters label {
+  min-width: 110px;
+}
+.p-filters .p-search {
+  flex: 2;
+  min-width: 160px;
+}
+.p-body :is(input, select, button):not(.leaflet-container *) {
+  border-radius: 5px;
+  font: 14px var(--vg-font);
+  border: 1px solid #cdd6e2;
+  padding: 8px 10px;
+  min-height: 40px;
+  color: var(--vg-ink);
+  background: white;
+  cursor: pointer;
+}
+.p-body input,
+.p-body select {
+  width: 100%;
+}
+.p-body button[type="submit"] {
+  background: var(--vg-blue) !important;
+  color: white !important;
+}
+.p-body button:disabled {
+  opacity: 0.55;
+}
+.p-body button:enabled:hover {
+  border-color: var(--vg-blue);
+}
+.p-bar {
+  display: grid;
+  grid-template-columns: 32% 1fr 12%;
+  padding: 8px 2px;
+  font-size: 13px;
+}
+.p-bar b {
+  text-align: right;
+}
+.p-track {
+  height: 8px;
+  background: var(--vg-blue-soft);
+  border-radius: 3px;
+}
+.p-track span {
+  height: 100%;
+  display: block;
+  background: var(--vg-blue);
+  min-width: 2px;
+  border-radius: 3px;
+}
+.p-body #geo {
+  isolation: isolate;
+  height: 390px;
+  background: #dcebf3;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  z-index: 0;
+}
+.p-country {
+  font: 600 10px var(--vg-font);
+  color: #50627b;
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 0 4px white;
+}
+.p-marker {
+  border-radius: 4px;
+  text-align: center;
+  line-height: 22px;
+  background: #182f50;
+  color: white;
+  pointer-events: none;
+}
+.leaflet-control-layers-toggle {
+  background-image: none;
+  width: auto !important;
+  display: grid;
+  place-items: center;
+  padding: 0 9px;
+}
+.leaflet-control-layers-toggle:after {
+  content: "Layers";
+}
+.leaflet-control-layers input {
+  width: auto;
+}
+.leaflet-control-layers label {
+  margin: 4px 0;
+}
+.p-body .leaflet-container a {
+  overflow-wrap: anywhere;
+}
+.p-body .leaflet-container .leaflet-control-zoom a {
+  line-height: 30px;
+}
+.p-body .leaflet-container .leaflet-popup-content {
+  max-width: 200px;
+  margin: 12px 22px 12px 12px;
+}
+.p-geo small {
+  display: block;
+}
+#facility {
+  margin-bottom: 12px;
+}
+.p-body :focus-visible {
+  outline: 3px solid #2274b6;
+  outline-offset: 1px;
+}
+@media (max-width: 1150px) {
+  .p-split,
+  .p-grid {
+    grid-template-columns: 1fr;
+  }
+  .p-register .p-geo {
+    position: static;
+    grid-row: 1;
+  }
+  .p-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .p-stats > * {
+    padding: 12px;
+  }
+  .p-body #geo {
+    height: 330px;
+  }
+}
+@media (max-width: 600px) {
+  .p-panel,
+  .p-filters {
+    padding: 12px;
+  }
+  .p-body,
+  .p-split,
+  .p-grid {
+    gap: 12px;
+  }
+  .p-stats strong {
+    font-size: 21px;
+  }
+  .p-stats span {
+    font-size: 13px;
+  }
+  .p-body #geo {
+    height: 290px;
+  }
+  .p-filters .p-search {
+    flex-basis: 100%;
+  }
+  .p-status {
+    gap: 6px;
+  }
+  .p-end small {
+    font-size: 11px;
+  }
+  .p-body :is(input, select, button):not(.leaflet-container *) {
+    min-height: 44px;
+  }
+  .p-pages {
+    gap: 6px;
+  }
+  .p-row {
+    gap: 6px;
+  }
+  .p-head h2 {
+    font-size: 16px;
+  }
+  .p-body h3 {
+    font-size: 18px;
+  }
+}
+
+.p-status a,
+.p-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.p-row .p-stack:first-child > :is(b, span) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.p-body .leaflet-container .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+.p-body .leaflet-control-layers .leaflet-control-layers-toggle {
+  background-image: none;
+  height: 44px;
+}

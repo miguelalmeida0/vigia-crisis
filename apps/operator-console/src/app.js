@@ -17,7 +17,14 @@ import { applyRouteParams, approvedRoutes, migrateLegacyRouteState, parseRouteUr
 import { domainAction } from './domainActions.js?v=1.0.0';
 import { incidentQuicklook } from './executiveComponents.js?v=3.0.0';
 import { createAppActionController } from './appActionController.js?v=1.0.0';
-import { warmIncidentContext } from './incidentContextWarmup.js?v=1.0.0';const app=document.querySelector('#app');
+import { warmIncidentContext } from './incidentContextWarmup.js?v=1.0.0';
+const app=document.querySelector('#app');
+if (document.documentElement.dataset.profile === 'public') {
+  import('./approved/public.js').then(({startPublic})=>startPublic(app));
+} else {
+  startOperator();
+}
+function startOperator() {
 app.dataset.uiVersion='3.0.0';
 const migratedLocation=migrateLegacyRouteState(location.href);if(migratedLocation.changed)history.replaceState({...(history.state??{}),vigiaRoute:true,migratedLegacyQuery:true},'',`${migratedLocation.url.pathname}${migratedLocation.url.search}${migratedLocation.url.hash}`);
 const persistedState=loadState(),persistedIncidentId=persistedState?.selectedIncidentId;
@@ -290,3 +297,5 @@ if(!location.hash)history.replaceState({vigiaRoute:true},'',`${location.pathname
 render({preserveScroll:false});
 void refreshRuntime();
 setInterval(()=>{if(backgroundRefreshEligible())void refreshRuntime({quiet:true});},60_000);
+
+}

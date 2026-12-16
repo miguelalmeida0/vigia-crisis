@@ -1,7 +1,7 @@
 # VIGIA 10.0 — Physical Intelligence Core
 ## Integrated local console
 
-Start Docker Desktop, run `npm ci` and `npm run local`, then open [Crisis Monitor](http://127.0.0.1:4193/#/europe). Public feeds and a separate Portugal training scenario share one console. See [setup, coverage and limitations](scripts/europe/README.md).
+Run `npm ci` and `npm run local`, then open [Command Overview](http://127.0.0.1:4193/#/command-overview). All eight operator routes share public reports. Requires Node 22+, Python 3.10+ and curl. The separate training exercise uses Docker. See [setup, coverage and limitations](scripts/europe/README.md).
 
 ## Portugal wildfire core
 

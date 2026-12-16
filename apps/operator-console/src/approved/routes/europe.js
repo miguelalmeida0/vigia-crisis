@@ -28,6 +28,7 @@ function mount(root) {
   const colors = {
     Environment: "#86c886",
     Energy: "#e0bd63",
+    Transit: "#ff9066",
     Roads: "#ed8e63",
     Marine: "#46b7d3",
     Aviation: "#98aafa",
@@ -288,7 +289,9 @@ function mount(root) {
       filtered
         .map(
           (a, i) =>
-            '<button class="row ' +
+            '<button data-report-id="' +
+            safe(a.id) +
+            '" class="row ' +
             (active === a ? "selected" : "") +
             '" aria-expanded="' +
             (active === a) +
@@ -323,7 +326,13 @@ function mount(root) {
                 (a.until ? "<br>Ends " + safe(a.until) : "") +
                 '</p><a target="_blank" rel="noopener noreferrer" href="' +
                 href(a.link) +
-                '">Original source ↗</a> <button id="save">Add to case</button></div>'
+                '">Original source ↗</a> ' +
+                (root.host.publicSnapshot && a.id
+                  ? '<a href="#/incident-detail?report=' +
+                    encodeURIComponent(a.id) +
+                    '">Open detail →</a> '
+                  : "") +
+                '<button id="save">Add to case</button></div>'
               : ""),
         )
         .join("") ||
@@ -390,12 +399,14 @@ function mount(root) {
   };
   async function load() {
     try {
-      const data = await fetch("/backend/api/europe/reports", {
-        cache: "no-store",
-      }).then((r) => {
-        if (!r.ok) throw Error("Feed unavailable");
-        return r.json();
-      });
+      const data =
+        root.host.publicSnapshot ||
+        (await fetch("/backend/api/europe/reports", {
+          cache: "no-store",
+        }).then((r) => {
+          if (!r.ok) throw Error("Feed unavailable");
+          return r.json();
+        }));
       const stale = Date.now() - Date.parse(data.time) > 1200000;
       $("clock").textContent =
         (stale ? "Stale snapshot · " : "Checked ") +
@@ -448,7 +459,8 @@ function mount(root) {
       draw();
     });
   load();
-  const timer = setInterval(load, 20000);
+  root.host.addEventListener("snapshot", load);
+  const timer = root.host.publicSnapshot ? null : setInterval(load, 20000);
   const storeKey = "vigia.europe.cases.v1";
   let books = [];
   try {
@@ -579,6 +591,7 @@ function mount(root) {
   };
   return () => {
     observer.disconnect();
+    root.host.removeEventListener("snapshot", load);
     clearInterval(timer);
   };
 }

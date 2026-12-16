@@ -8,6 +8,7 @@
   },
   "scripts": {
     "local": "bash scripts/europe/local.sh",
+    "exercise": "bash scripts/europe/exercise.sh",
     "dev": "node apps/api/src/server.mjs",
     "dev:random": "PORT=0 OPEN_BROWSER=1 node apps/api/src/server.mjs",
     "start": "node apps/api/src/server.mjs",
@@ -268,6 +269,7 @@
   },
   "dependencies": {
     "fast-check": "^4.9.0",
+    "leaflet": "1.9.4",
     "pg": "^8.23.0",
     "satellite.js": "7.1.0"
   },

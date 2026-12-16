@@ -1,5 +1,7 @@
 """VIGIA Europe • read-only public source monitor. Python 3.10+ and curl."""
 
+from functools import lru_cache
+import hashlib
 import html
 import re
 import io
@@ -86,7 +88,7 @@ cities = {
     "Istanbul": (28.98, 41.01),
 }
 urls = dict(
-    line.split()
+    line.rsplit(maxsplit=1)
     for line in (root / "feeds.txt").read_text().splitlines()
     if line.strip()
 )
@@ -129,6 +131,199 @@ def last_load(doc, now):
     return max(points)
 
 
+def fire_timestamp(obj):
+    seconds = (obj or {}).get("sec")
+    return (
+        dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat()
+        if seconds is not None
+        else ""
+    )
+
+
+def fire_records(url, archive, add):
+    data = get(url)
+    if data.get("success") is False:
+        raise ValueError("Fogos.pt lookup failed")
+    expected_active = not archive
+    for a in data["data"]:
+        # Search contains live incidents too. Inactive rows can retain a last
+        # operational status such as Em Curso, which must not imply a live fire.
+        if not a.get("isFire") or a.get("active") is not expected_active:
+            continue
+        incident = str(a.get("id", ""))
+        if not re.fullmatch(r"[0-9]+", incident):
+            continue
+        status = a.get("status") or "Status unavailable"
+        code = str(a.get("statusCode"))
+        if code == "8" or status.casefold() == "conclusão":
+            phase = "closed" if archive else "closing"
+        elif archive:
+            phase = "archived"
+        elif code == "5" or status.casefold() == "em curso":
+            phase = "active"
+        else:
+            phase = "reported"
+        station = a.get("weather") or {}
+        weather = (
+            dict(
+                station=station.get("stationLocation"),
+                date=station.get("date"),
+                temperature=station.get("temperatura"),
+                humidity=station.get("humidade"),
+                windKmh=station.get("intensidadeVentoKM"),
+                direction=station.get("direccVento"),
+            )
+            if station.get("date")
+            else None
+        )
+        note = {
+            "closed": "Archived report. Final listed status was Conclusão.",
+            "closing": "Conclusion phase. Still listed by Fogos.pt, not confirmed burning.",
+            "active": "Reported in progress by Fogos.pt.",
+            "reported": "Current listing. See the reported status before inferring fire activity.",
+            "archived": "Archived report. The last reported status is historical.",
+        }[phase]
+        add(
+            "Fire",
+            a.get("natureza") or "Fire report",
+            (a.get("location") or a.get("district") or "Location unavailable")
+            + " · Portugal",
+            status,
+            fire_timestamp(a.get("dateTime")),
+            note,
+            [a["lng"], a["lat"]]
+            if a.get("coords") and a.get("lng") is not None and a.get("lat") is not None
+            else None,
+            "https://fogos.pt/pt/fogo/" + incident,
+            "Archive" if archive else "Report",
+            priority=int(phase == "active"),
+            key="fogos-" + incident,
+            incidentId=incident,
+            phase=phase,
+            updated=fire_timestamp(a.get("updated")),
+            resources=dict(
+                personnel=a.get("man"),
+                vehicles=a.get("terrain"),
+                aircraft=a.get("aerial"),
+            ),
+            district=a.get("district"),
+            municipality=a.get("concelho"),
+            weather=weather,
+        )
+
+
+def stop_index():
+    return daily_stops(utc().date())
+
+
+@lru_cache(maxsize=1)
+def daily_stops(day):
+    # The static stop directory is several MB. Refresh once per UTC day.
+    return {str(s["id"]): s for s in get("https://api.carrismetropolitana.pt/v2/stops")}
+
+
+def portuguese_label(alert, field):
+    options = (alert.get(field) or {}).get("translation") or []
+    return next(
+        (
+            t["text"].strip()
+            for t in options
+            if t.get("language", "").startswith("pt") and t.get("text")
+        ),
+        (options[0].get("text") or "").strip() if options else "",
+    )
+
+
+def transit_records(url, add):
+    alerts = get(url)
+    try:
+        stops = stop_index()
+    except (ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        # Without the optional directory the alerts remain useful as text.
+        stops = {}
+    now = utc().timestamp()
+    for a in alerts:
+        effect = a.get("effect")
+        if effect not in {
+            "DETOUR",
+            "REDUCED_SERVICE",
+            "SIGNIFICANT_DELAYS",
+            "MODIFIED_SERVICE",
+            "NO_SERVICE",
+            "STOP_MOVED",
+            "ACCESSIBILITY_ISSUE",
+        }:
+            continue
+        title = portuguese_label(a, "header_text")
+        area, sep, _ = title.partition("|")
+        if not sep or not area.strip() or any(c.isdigit() for c in area):
+            area = "Lisbon metropolitan area"
+        note = portuguese_label(a, "description_text")
+        point = None
+        for entity in a.get("informed_entity", []):
+            stop = stops.get(str(entity.get("stop_id")))
+            if stop and stop.get("lon") and stop.get("lat"):
+                point = [stop["lon"], stop["lat"]]
+                note += (
+                    " · Reference stop: "
+                    + (stop.get("long_name") or str(entity["stop_id"]))
+                    + ". The pin is a listed stop, not the disruption boundary."
+                )
+                break
+        for period in a.get("active_period", []):
+            if period.get("end") is not None and period["end"] <= now:
+                continue
+
+            def timestamp(key):
+                return (
+                    dt.datetime.fromtimestamp(period[key], dt.timezone.utc).isoformat()
+                    if period.get(key) is not None
+                    else ""
+                )
+
+            start = timestamp("start")
+            status = effect.replace("_", " ").capitalize()
+            add(
+                "Transit",
+                title or status,
+                area.strip() + " · Portugal",
+                status,
+                start,
+                note,
+                point,
+                "https://carrismetropolitana.pt/alerts",
+                "Notice",
+                timestamp("end"),
+                onset=start,
+            )
+
+
+def country_for(source, place):
+    if source.startswith("Meteoalarm · "):
+        return source.split(" · ")[1]
+    if source in (
+        "IPMA",
+        "Carris Metropolitana",
+        "Fogos.pt",
+        "Fogos.pt · recent",
+        "Energy-Charts",
+        "ENTSO-E",
+        "ENTSOG",
+        "Sentinel-2",
+        "PortWatch",
+    ) or place in ("Lisbon", "Porto", "Lisbon approaches", "Portugal"):
+        return "Portugal"
+    if source == "METAR" and place.endswith(", PT"):
+        return "Portugal"
+    return {
+        "NDW": "Netherlands",
+        "NINA": "Germany",
+        "Autobahn": "Germany",
+        "EA": "United Kingdom",
+        "HDX": "Ukraine",
+    }.get(source, "")
+
+
 def collect(s):
     url = urls[s]
     out = []
@@ -145,6 +340,9 @@ def collect(s):
         kind="Report",
         until="",
         priority=0,
+        *,
+        key=None,
+        **extra,
     ):
         if xy:
             xy = [float(v) for v in xy]
@@ -152,9 +350,19 @@ def collect(s):
                 xy = None
         if not isinstance(date, str) or not date:
             date = "Time unavailable"
+        # Domain identifiers survive source updates. For providers without an
+        # identifier, preserve the identity of each distinct published record.
+        if not (link and link.startswith("https://")):
+            link = url
+        identity = json.dumps(
+            [s, title, place, date, until, link, xy], separators=(",", ":")
+        )
         out.append(
             dict(
                 source=s,
+                id=key or hashlib.sha256(identity.encode()).hexdigest()[:24],
+                country=country_for(s, place),
+                **extra,
                 cat=cat,
                 title=title,
                 place=place,
@@ -211,7 +419,10 @@ def collect(s):
                 "Warning",
                 d["expires"],
                 2 if sev in ["Extreme", "Severe"] else 0,
+                onset=d.get("onset") or d.get("effective", ""),
             )
+    elif s == "Carris Metropolitana":
+        transit_records(url, add)
     elif s == "GDACS":
         for el in ET.fromstring(fetch(url)).iter("item"):
             d = fields(el)
@@ -237,7 +448,7 @@ def collect(s):
                 [x, y],
                 d["link"].replace("http:", "https:"),
                 "Assessment",
-                priority=int(d["alertlevel"] in ["Orange", "Red"]),
+                priority=2 if d["alertlevel"] in ["Orange", "Red"] else 0,
             )
     elif s == "IPMA":
         loc = {
@@ -264,23 +475,8 @@ def collect(s):
                 a["endTime"],
                 2 if a["awarenessLevelID"] in ["red", "orange"] else 0,
             )
-    elif s == "Fogos.pt":
-        for a in get(url)["data"]:
-            if a.get("active"):
-                add(
-                    "Fire",
-                    a["natureza"],
-                    a["location"] + " · Portugal",
-                    a["status"],
-                    dt.datetime.fromtimestamp(
-                        a["dateTime"]["sec"], dt.timezone.utc
-                    ).isoformat(),
-                    "Listed active by Fogos.pt · check the source for updates.",
-                    [a["lng"], a["lat"]] if a.get("coords") else None,
-                    "https://fogos.pt/",
-                    "Report",
-                    priority=1,
-                )
+    elif s in ("Fogos.pt", "Fogos.pt · recent"):
+        fire_records(url, s != "Fogos.pt", add)
     elif s == "EMSC":
         for f in get(url)["features"]:
             a = f["properties"]
@@ -303,6 +499,7 @@ def collect(s):
                 "https://www.emsc-csem.org/Earthquake_information/earthquake.php?id="
                 + str(a["source_id"]),
                 "Observation",
+                key="emsc-" + str(a["source_id"]),
             )
     elif s == "EA":
         for a in get(url)["items"]:
@@ -510,6 +707,7 @@ def collect(s):
                 "https://opendata.ndw.nu/",
                 "Notice",
                 record.findtext(".//{*}overallEndTime", ""),
+                key="ndw-" + situation.get("id") if situation.get("id") else None,
             )
     elif s in ("CERT-EU", "ECDC", "EEA"):
         for el in list(ET.fromstring(fetch(url)).iter("item"))[:12]:
@@ -693,11 +891,7 @@ def collect(s):
                     [a["longitude"], a["latitude"]],
                     kind="Model",
                 )
-    return list(
-        {
-            (i["title"], i["place"], i["date"], i["until"], i["link"]): i for i in out
-        }.values()
-    )
+    return list({i["id"]: i for i in out}.values())
 
 
 nuts = {}
@@ -728,6 +922,19 @@ def refresh():
 
     with cf.ThreadPoolExecutor(6) as pool:
         sources = list(pool.map(load, urls))
+    # Separate HTTP responses may straddle a status transition. Never count
+    # the same Fogos ID twice when an incident moves out of the active set.
+    known = {
+        item["id"]
+        for source in sources
+        if source["name"] == "Fogos.pt"
+        for item in source["items"]
+    }
+    for source in sources:
+        if source["name"] == "Fogos.pt · recent":
+            source["items"] = [
+                item for item in source["items"] if item["id"] not in known
+            ]
     print(stamp(), [(s["name"], len(s["items"])) for s in sources], flush=True)
     dest = (
         Path(os.environ.get("VIGIA_EU_DIR", root.parents[1] / ".tmp/europe"))

@@ -22,3 +22,5 @@ NDW https://opendata.ndw.nu/actueel_beeld.xml.gz
 ENISA https://www.enisa.europa.eu/news
 EUROCONTROL https://www.eurocontrol.int/publication/eurocontrol-european-aviation-overview
 EFAS https://european-flood.emergency.copernicus.eu/api/wms/?service=WMS&request=GetCapabilities
+Fogos.pt · recent https://api.fogos.pt/v2/incidents/search?limit=100
+Carris Metropolitana https://api.carrismetropolitana.pt/v2/alerts

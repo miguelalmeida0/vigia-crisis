@@ -35,3 +35,9 @@ Environmental • GloFAS via Open-Meteo discharge forecasts at two reference poi
 Earth observation • Copernicus Data Space Sentinel-2 L2A STAC metadata for three tiles intersecting a Lisbon search box. Points mark tile centres.
 Civil and health • ECDC epidemiological updates, OCHA HDX Ukraine dataset listings and optional ReliefWeb global disaster bulletins.
 Cyber • CERT-EU advisories and ENISA news. A publication does not indicate compromise.
+
+Public operator routes
+Fire • Fogos.pt active listing and recent search (up to 100). A conclusion-phase listing does not establish an active fire. Resource counts and station observations refer to the report time.
+Transit • Carris Metropolitana alerts and stop references for the Lisbon metropolitan area. Disruptions may refer to a whole route.
+Facilities • Portugal reference directory in access.json. Contains © OpenStreetMap contributors via HOT/HDX, available under ODbL 1.0 (https://www.openstreetmap.org/copyright), plus Município de Lisboa (CC0). Source links and dates are included in the download. The directory is available under ODbL 1.0. Rebuild with scripts/europe/access.py. Site locations do not indicate availability.
+Maps • Natural Earth regional outlines and optional © OpenStreetMap contributors street tiles. Street tiles are requested only after choosing Street map.
