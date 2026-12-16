@@ -7,6 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "local": "bash scripts/europe/local.sh",
     "dev": "node apps/api/src/server.mjs",
     "dev:random": "PORT=0 OPEN_BROWSER=1 node apps/api/src/server.mjs",
     "start": "node apps/api/src/server.mjs",

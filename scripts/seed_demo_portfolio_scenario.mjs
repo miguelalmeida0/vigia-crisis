@@ -120,7 +120,7 @@ const COORD = [-8.1503, 39.9167];
 // event id. This is the scenario's one-time "exercise start" moment; the
 // console honestly shows the scenario's true elapsed age from here rather
 // than a perpetually-refreshed fake "a few minutes ago".
-const SCENARIO_STARTED_AT = Date.parse('2026-09-16T08:00:00.000Z');
+const SCENARIO_STARTED_AT = Date.parse(process.env.VIGIA_LOCAL_EXERCISE_START || '2026-09-16T08:00:00.000Z');
 const CAMERA_OBSERVED_AT = new Date(SCENARIO_STARTED_AT).toISOString();
 const GROUND_OBSERVED_AT = new Date(SCENARIO_STARTED_AT + 4 * 60_000).toISOString();
 

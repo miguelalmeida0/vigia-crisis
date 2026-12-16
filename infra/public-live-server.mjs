@@ -1,3 +1,4 @@
+import { europeReports } from '../apps/operator-console/europe-reports.mjs';
 import http from 'node:http';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -141,6 +142,7 @@ async function handle(req, res) {
   if (String(req.headers.host || '') !== authority) return writeJson(res, 421, { error: 'public_demo_authority_rejected' });
   const url = new URL(req.url || '/', consoleOrigin);
 
+  if (url.pathname === '/backend/api/europe/reports') return europeReports(req, res, writeJson);
   if (url.pathname === '/__operator/ready') {
     if (req.method !== 'GET') return writeJson(res, 405, { error: 'method_not_allowed' }, { allow: 'GET' });
     return writeJson(res, 200, {

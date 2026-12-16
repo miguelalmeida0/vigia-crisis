@@ -57,3 +57,6 @@
 .task-facts dt {white-space:nowrap;}
 .approved-route .badge {white-space:nowrap;}
 @media(max-width:760px){body.nav-open .vg-sidebar{transform:translateX(0);}body.nav-open .mobile-shade{display:block;}.vigia-overlay__body{padding:14px;}}
+
+.eu-entry {color:var(--vg-blue);font-weight:600;display:block;padding:10px 0;}
+body[data-vigia-route="europe"] .vg-content{display:block;min-width:0;overflow:auto}

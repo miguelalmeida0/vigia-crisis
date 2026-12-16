@@ -34,6 +34,8 @@ const root = process.cwd();
 const externalPort = String(process.env.PORT || '').trim();
 const authority = String(process.env.VIGIA_OPERATOR_PUBLIC_AUTHORITY || '').trim();
 const publicScheme = demoPublicScheme(process.env);
+const demoHost = publicScheme === 'http' ? '127.0.0.1' : '0.0.0.0';
+const apiPort = process.env.VIGIA_EUROPE === '1' ? '14178' : '4178';
 const databaseUrl = String(process.env.VIGIA_DATABASE_URL || '').trim();
 if (!externalPort) throw new Error('Render PORT is required');
 if (!authority) throw new Error('VIGIA_OPERATOR_PUBLIC_AUTHORITY is required');
@@ -46,7 +48,7 @@ for (const marker of ['vigia-public-demo-db', 'vigia-live']) {
 const proxyKey = String(process.env.VIGIA_OPERATOR_PROXY_KEY || '').trim() || randomBytes(48).toString('base64url');
 const buildIdentity = JSON.parse(await readFile(path.join(root, 'apps/operator-console/dist/build-manifest.json'), 'utf8'));
 
-const gateway = startBootstrapGateway({ port: Number(externalPort) });
+const gateway = startBootstrapGateway({ host: demoHost, port: Number(externalPort) });
 await gateway.listen();
 console.log(JSON.stringify({ level: 'info', component: 'render_demo_start', event: 'bootstrap_gateway_listening', port: externalPort }));
 
@@ -80,7 +82,7 @@ function run(command, args, { env = process.env, onLine = () => {} } = {}) {
 
 function requestJson(pathname, { timeoutMs = 3_000 } = {}) {
   return new Promise((resolve, reject) => {
-    const req = http.get(`http://127.0.0.1:4178${pathname}`, { timeout: timeoutMs }, res => {
+    const req = http.get(`http://127.0.0.1:${apiPort}${pathname}`, { timeout: timeoutMs }, res => {
       const chunks = [];
       res.on('data', chunk => chunks.push(Buffer.from(chunk)));
       res.on('end', () => {
@@ -178,7 +180,7 @@ try {
 const apiEnv = {
   ...sharedEnv,
   HOST: '127.0.0.1',
-  PORT: '4178',
+  PORT: apiPort,
   OPEN_BROWSER: '0',
   VIGIA_OPERATOR_PROXY_KEY: proxyKey,
   VIGIA_OPERATOR_ACTOR_ID: 'portfolio-demo-observer',
@@ -215,9 +217,9 @@ await gateway.stop();
 
 const webEnv = {
   ...sharedEnv,
-  HOST: '0.0.0.0',
+  HOST: demoHost,
   PORT: externalPort,
-  VIGIA_BACKEND_URL: 'http://127.0.0.1:4178',
+  VIGIA_BACKEND_URL: `http://127.0.0.1:${apiPort}`,
   VIGIA_OPERATOR_PROXY_KEY: proxyKey,
   VIGIA_OPERATOR_PUBLIC_AUTHORITY: authority,
   VIGIA_OPERATOR_PUBLIC_SCHEME: publicScheme,

@@ -1,3 +1,4 @@
+import { europeReports } from './europe-reports.mjs';
 import http from 'node:http';
 import { createHash,createHmac,randomBytes,timingSafeEqual } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -151,6 +152,7 @@ async function handleRequest(req,res) {
     const fetchSite=String(req.headers['sec-fetch-site']??'').toLowerCase();
     if(!admitted(req)||fetchSite!=='same-origin'||(req.headers.origin&&req.headers.origin!==consoleOrigin))return writeJson(res,403,{error:'operator_console_origin_rejected'});
     if(req.method==='POST'&&url.pathname==='/backend/api/v10/session'&&req.headers.origin!==consoleOrigin)return writeJson(res,403,{error:'operator_console_origin_rejected'});
+    if (url.pathname === '/backend/api/europe/reports') return europeReports(req, res, writeJson);
     if(await deliverBasemap(req,res,url.pathname))return;
   }
   if(url.pathname==='/__operator/logout'){

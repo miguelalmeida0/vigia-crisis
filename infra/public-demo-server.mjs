@@ -1,3 +1,4 @@
+import { europeReports } from '../apps/operator-console/europe-reports.mjs';
 // Public, read-only gateway for the isolated synthetic portfolio exercise.
 // The production gateway infra/public-live-server.mjs is deliberately separate.
 import http from 'node:http';
@@ -76,6 +77,7 @@ async function handle(req, res) {
   securityHeaders(res);
   if (String(req.headers.host || '') !== authority) return writeJson(res, 421, { error: 'public_demo_authority_rejected' });
   const url = new URL(req.url || '/', consoleOrigin);
+  if (url.pathname === '/backend/api/europe/reports') return europeReports(req, res, writeJson);
   if (url.pathname === '/__operator/ready') {
     if (req.method !== 'GET') return writeJson(res, 405, { error: 'method_not_allowed' }, { allow: 'GET' });
     const readiness = await checkReadiness();

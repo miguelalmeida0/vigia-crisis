@@ -1,4 +1,4 @@
-const ROUTES=new Set(['command-overview','incidents','incident-detail','intelligence','operations','reports-analytics','global-awareness']);
+const ROUTES=new Set(['europe','command-overview','incidents','incident-detail','intelligence','operations','reports-analytics','global-awareness']);
 const ALIASES=new Map([['fire-activity','intelligence'],['response-access','operations'],['overview','command-overview'],['evidence','intelligence'],['evidence-debt','intelligence'],['authority-trust','operations'],['authority','operations'],['control-plane','operations'],['reports','reports-analytics'],['global-situational-awareness','global-awareness'],['national-awareness','global-awareness']]);
 
 const ROUTE_FIELDS=Object.freeze({

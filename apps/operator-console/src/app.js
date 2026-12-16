@@ -1,3 +1,4 @@
+import './approved/routes/europe.js';
 import { renderRoute } from './routes/index.js?v=3.0.0';
 import { integratedRoutes } from './approved/index.js';
 import { approvedController } from './approved/controller.js';
@@ -76,6 +77,9 @@ function render({focusMain=false,preserveScroll=true}={}){
   const template=document.createElement('template');template.innerHTML=renderRoute(route,state);
   const approved=integratedRoutes.has(route);
   document.querySelectorAll('link[rel="stylesheet"]').forEach(link=>{if(link.href.includes('/assets/vendor/'))return;link.disabled=link.hasAttribute('data-approved-style')?!approved:approved;});
+  // Keep the search, cases and map intact during background operator refreshes.
+  const monitor = app.querySelector('vigia-europe');
+  if (monitor && route === 'europe') template.content.querySelector('vigia-europe')?.replaceWith(monitor);
   retainPersistentMaps(app);app.replaceChildren(template.content);restorePersistentMaps(app);
   if(restoreStableSearchInput(app,stableIncidentSearch,'[data-input="incident-search"]',state.incidentSearchDraft??state.incidentSearch))incidentSearchNode=stableIncidentSearch;
   restoreStableSearchInput(app,stableContextSearch,'[data-input="incident-context-search"]',state.incidentContextSearch);

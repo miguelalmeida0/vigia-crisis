@@ -17,6 +17,7 @@ export function overview(state) {
  const alertRows=alerts.slice(0,6).map((a,n)=>`<article class="operator-alert"><span class="alert-icon blue">${icon('info')}</span><div><h3>${e(a.text)}</h3><p>${e(a.source)} · ${e(a.timeLabel)}</p></div>${button('View alert details','operator-alert',{ico:'chevron',tone:'icon-button',extra:`data-id="${n}"`})}</article>`).join('');
  const workload=state.workload.filter(([,n])=>Number.isFinite(n)).map(([label,n])=>`<div><dt>${e(label)}</dt><dd>${e(n)}</dd></div>`).join('');
  return `<div class="route-stack">
+ <a href="#/europe" class="eu-entry">Crisis Monitor · Browse public reports across Europe →</a>
  <section class="current-situation" data-vqa="current-situation"><div class="situation-copy"><h2>Portugal · latest reported situation</h2><p>${e(summary||'Inspect dated incident records and source coverage.')}</p><small>Console refreshed ${e(timeLabel(state.generatedAt))}</small></div><details class="overview-conditions" data-responsive-disclosure="overview-conditions" open><summary>Weather and fire danger</summary>${OverviewSignals(state)}</details></section>
  ${priorities[0]?`<div class="mobile-priority"><span>Priority to review</span>${button(priorities[0].name,'open-incident',{ico:'arrow',extra:`data-id="${e(priorities[0].id)}"`})}<small>${e(priorities[0].statusLabel)} · ${e(timeLabel(priorities[0].observedAt))}</small></div>`:''}
  <div class="overview-main" data-vqa="overview-main">

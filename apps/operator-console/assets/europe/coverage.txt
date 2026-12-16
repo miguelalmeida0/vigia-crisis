@@ -1,0 +1,37 @@
+# VIGIA Crisis Monitor
+
+## What the display means
+
+This research prototype checks public endpoints every 15 minutes while running. The check time measures retrieval, not data freshness. Records from different providers can describe the same event. Counts are individual source records, including forecasts, assessments and archives. Sources can miss events or provide stale or incorrect information. A missing feed is excluded from that cycle and shown as unavailable. Missing coordinates do not exclude a record from search. Overlapping markers can conceal other markers. Use the list to inspect them. Map points can be regional labels or centroids. They are not hazard boundaries.
+
+Priority first sorts severe and extreme CAP alerts, red/orange IPMA and higher-tier EA warnings first, followed by Fogos.pt entries and GDACS orange/red assessments. Within tiers the display sorts by source timestamp. Times can be effective dates, observation times, updates or publication dates. The expanded record preserves the source timestamp. Priority is a browsing aid, not a common risk score. Check issuing authorities for instructions. Never use as the sole basis for emergency response.
+
+## Sources and coverage
+
+- Meteoalarm / EUMETNET and contributing national weather services. 18 country Atom feeds, actual and unexpired CAP warnings, including future warnings. https://meteoalarm.org/ • https://feeds.meteoalarm.org/ • CC BY 4.0 equivalent with additional redistribution terms. This view extracts fields and changes presentation. It is not endorsed by providers.
+- IPMA Portuguese district warnings and district reference positions. https://api.ipma.pt/
+- Fogos.pt active listing, Portugal. Check status individually, including closing reports. https://fogos.pt/
+- Environment Agency flood alerts and warnings for England. Contains Environment Agency information © Environment Agency and/or database right, Open Government Licence v3.0. https://environment.data.gov.uk/flood-monitoring/doc/reference
+- BBK NINA MoWaS feed, Germany. Public civil warnings including water and infrastructure issues. https://warnung.bund.de/
+- EMSC SeismicPortal. Latest 100 entries of magnitude 2.5 or greater in the Europe and neighbouring region box, limited to recent earthquakes. Preliminary, not a measure of damage. https://www.seismicportal.eu/fdsnws/event/1/
+- GDACS, UN and European Commission. Assessments with a representative point within the region. https://www.gdacs.org/
+- Copernicus Emergency Management Service Rapid Mapping. Regional centroids among the latest 20 global activations, including closed operations. https://mapping.emergency.copernicus.eu/
+- WHO Disease Outbreak News. Latest 20 global bulletins for context. Titles link to the original WHO publications. https://www.who.int/emergencies/disease-outbreak-news
+- Copernicus Atmosphere Monitoring Service via Open-Meteo. European AQI and PM2.5 model values at 24 city points. https://open-meteo.com/en/docs/air-quality-api • https://open-meteo.com/en/terms • free endpoint for non-commercial evaluation.
+- Map derived from Natural Earth public domain country boundaries. https://www.naturalearthdata.com/ • NUTS 2013 and 2024 label points from Eurostat GISCO © EuroGeographics for the administrative boundaries. https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/territorial-units-statistics
+
+See scripts/europe/feeds.txt and scripts/europe/monitor.py for exact queries. For commercial use, review licensing, attribution and redistribution rights with each provider, especially GISCO, Meteoalarm, WHO and Open-Meteo. This build does not provide operational guarantees, automatic dispatch, official confirmation, or comprehensive coverage of Europe.
+
+## Casebook
+
+Open a report and choose Add to case. Attach related source records to the same case, track review status and write follow-up notes. Reports in the casebook are saved snapshots. Cases are stored in browser local storage on this origin and do not sync across devices or with the operator console. Clearing site data removes them. Export JSON for an offline copy. Do not enter sensitive personal or emergency information.
+
+Additional sources and limits
+
+Energy • Fraunhofer ISE Energy-Charts (Portuguese grid load, CC BY 4.0), ENTSOG Portugal previous-day gas flows and optional ENTSO-E Portuguese actual load. No outage or shortage is inferred.
+Transport • German A3 closure notices via Autobahn, Dutch NDW DATEX II road situations and NOAA Aviation Weather Center METAR observations for ten airports. EUROCONTROL's European Aviation Overview PDFs are historical publications.
+Maritime and freight • Open-Meteo marine wave models near three ports and IMF PortWatch daily estimates for Portuguese ports derived from AIS. No live ship positions or navigational guidance.
+Environmental • GloFAS via Open-Meteo discharge forecasts at two reference points, EEA news and Copernicus EFAS WMS layer catalogue times. These do not identify confirmed flooded areas.
+Earth observation • Copernicus Data Space Sentinel-2 L2A STAC metadata for three tiles intersecting a Lisbon search box. Points mark tile centres.
+Civil and health • ECDC epidemiological updates, OCHA HDX Ukraine dataset listings and optional ReliefWeb global disaster bulletins.
+Cyber • CERT-EU advisories and ENISA news. A publication does not indicate compromise.
