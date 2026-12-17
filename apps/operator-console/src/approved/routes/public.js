@@ -14,6 +14,7 @@ export const routes = [
     "European public feeds and global bulletins",
     "globe",
   ],
+  ["cyber", "Cyber Intelligence", "Track disclosures, exploited vulnerabilities and changes to the evidence", "shield"],
   [
     "incidents",
     "Incidents",

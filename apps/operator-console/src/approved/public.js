@@ -1,3 +1,4 @@
+import { mountCyber } from "./routes/cyber.js";
 import L from "leaflet";
 import { shell } from "./ui/shell.js";
 import { e } from "./ui/html.js";
@@ -276,7 +277,8 @@ export function startPublic(app) {
     document.body.dataset.vigiaRoute = route;
     document.title = routes.find(([key]) => key === route)[1] + " · VIGIA";
     let view, content;
-    if (!data)
+    if (route === "cyber") content = '<section class="cy" data-public-route="cyber"></section>';
+    else if (!data)
       content = `<section class="p-panel" role="status"><h2>Collecting public reports</h2><p>${failed ? "No snapshot available yet. Checking again in five seconds. Verify the feed worker if this persists." : "Contacting the sources. The first collection can take a minute."}</p><button id="retry">Check again</button></section>`;
     else {
       const alert =
@@ -300,6 +302,7 @@ export function startPublic(app) {
     const monitor = template.content.querySelector("vigia-europe");
     if (monitor) monitor.publicSnapshot = raw;
     app.replaceChildren(template.content);
+    if (route === "cyber") dispose = mountCyber(app.querySelector(".cy"));
     if (view?.map) dispose = showMap(document.getElementById("geo"), view.map);
     const form = document.getElementById("filters");
     function go(p) {
@@ -388,7 +391,7 @@ export function startPublic(app) {
       ) {
         failed = true;
         if (raw) data = project(raw);
-        draw();
+        if (!app.querySelector(".cy")) draw();
       }
       return;
     }
@@ -406,7 +409,7 @@ export function startPublic(app) {
     if (monitor && !app.querySelector(".p-status")) {
       monitor.publicSnapshot = raw;
       monitor.dispatchEvent(new Event("snapshot"));
-    } else draw();
+    } else if (!app.querySelector(".cy")) draw();
   }
   window.addEventListener("hashchange", () => {
     draw();

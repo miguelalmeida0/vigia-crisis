@@ -1,4 +1,6 @@
 // Local, read-only operator profile. Never start, connect to, or seed PostGIS here.
+import { gzipSync } from "node:zlib";
+import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -17,7 +19,7 @@ const index = (await readFile(root + "index.html", "utf8"))
   .replace(/<link rel="stylesheet" href="[^"]+" \/>/g, "")
   .replace(
     "</head>",
-    '<link rel="stylesheet" href="/leaflet.css"><link rel="stylesheet" href="/styles/approved/public.css"></head>',
+    '<link rel="stylesheet" href="/leaflet.css"><link rel="stylesheet" href="/styles/approved/public.css"><link rel="stylesheet" href="/styles/approved/cyber.css"></head>',
   );
 const bundle = await build({
   entryPoints: [root + "src/app.js"],
@@ -52,6 +54,31 @@ function reply(res, status, data, type = "text/plain") {
   res.writeHead(status, { "content-type": type + "; charset=utf-8" });
   res.end(data);
 }
+let cyberSnapshot;
+const cyberPath = new URL("../../.tmp/cyber/snapshot.json", import.meta.url);
+async function cyberReports(req, res) {
+  const { mtimeMs } = await stat(cyberPath);
+  if (cyberSnapshot?.modified !== mtimeMs) {
+    const body = await readFile(cyberPath);
+    cyberSnapshot = {
+      modified: mtimeMs,
+      body,
+      gzip: gzipSync(body, { level: 2 }),
+    };
+  }
+  const tag = '"cyber-' + mtimeMs + '"';
+  res.setHeader("ETag", tag);
+  res.setHeader("Vary", "Accept-Encoding");
+  if (req.headers["if-none-match"] === tag) return reply(res, 304, "");
+  const gzip = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+  if (gzip) res.setHeader("Content-Encoding", "gzip");
+  reply(
+    res,
+    200,
+    gzip ? cyberSnapshot.gzip : cyberSnapshot.body,
+    "application/json",
+  );
+}
 const server = createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "no-store");
@@ -70,6 +97,10 @@ const server = createServer(async (req, res) => {
     return reply(res, 405, "Read only");
   try {
     const path = new URL(req.url, "http://localhost").pathname;
+    if (path === "/backend/api/cyber")
+      return await cyberReports(req, res).catch(() =>
+        reply(res, 503, '{"error":"Awaiting collection"}', "application/json"),
+      );
     if (path === "/backend/api/europe/reports")
       return await europeReports(req, res, (r, status, d) =>
         reply(r, status, JSON.stringify(d), "application/json"),
@@ -102,11 +133,18 @@ const server = createServer(async (req, res) => {
     return reply(res, 404, "Unavailable");
   }
 });
-let collector;
+let collector, cyber;
 server.listen(port, host, () => {
   console.log(
     "VIGIA Operator Command · public feeds · http://127.0.0.1:" + port + "/",
   );
+  cyber = spawn("python3", ["-B", "scripts/cyber/collect.py"], {
+    cwd: new URL("../../", import.meta.url),
+    stdio: "inherit",
+  });
+  cyber.on("exit", (code) => {
+    if (server.listening) console.error("Cyber collector stopped", code);
+  });
   if (!preview) {
     collector = spawn("python3", ["-B", "scripts/europe/monitor.py"], {
       cwd: new URL("../../", import.meta.url),
@@ -122,4 +160,5 @@ for (const signal of ["SIGINT", "SIGTERM"])
     server.close();
     server.closeAllConnections();
     collector?.kill();
+    cyber?.kill();
   });
